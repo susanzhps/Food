@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>飲料大作戰！Drinks Challenge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f0fdf4; /* Light green background */
+            /* Add a subtle fun pattern */
+            background-image: radial-gradient(#86efac 2px, transparent 2px);
+            background-size: 30px 30px;
+        }
+        .quiz-container {
+            backdrop-filter: blur(10px);
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .option-btn:active {
+            transform: translateY(1px);
+        }
+        .correct-ans {
+            background-color: #4ade80 !important; /* Green */
+            color: white !important;
+            border-color: #22c55e !important;
+        }
+        .wrong-ans {
+            background-color: #f87171 !important; /* Red */
+            color: white !important;
+            border-color: #ef4444 !important;
+        }
+        
+        /* Floating Animation for Header */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="quiz-container w-full max-w-2xl rounded-3xl shadow-xl overflow-hidden border-4 border-green-200">
+        
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-green-400 to-emerald-500 p-6 text-center text-white">
+            <h1 class="text-3xl md:text-4xl font-black mb-2 animate-float">🥤 飲料大作戰！Drinks Challenge 🧋</h1>
+            <p class="text-green-50 font-bold">Boka 的飲料派對，一起來挑戰！</p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-gray-200 h-3">
+            <div id="progress-bar" class="bg-yellow-400 h-3 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+
+        <!-- Quiz Content Section -->
+        <div class="p-6 md:p-8">
+            
+            <!-- Question Container -->
+            <div id="question-container" class="mb-8">
+                <div class="flex items-center justify-between mb-4">
+                    <span id="question-number" class="inline-block bg-green-100 text-green-800 text-sm font-bold px-3 py-1 rounded-full border border-green-300">
+                        Question 1 / 8
+                    </span>
+                    <span id="score-display" class="text-gray-500 font-bold text-sm">
+                        Score: 0
+                    </span>
+                </div>
+                <h2 id="question-text" class="text-xl md:text-2xl font-bold text-gray-800 leading-snug">
+                    <!-- Question text will appear here -->
+                </h2>
+            </div>
+
+            <!-- Options Container -->
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Option buttons will be injected here -->
+            </div>
+
+            <!-- Feedback Message -->
+            <div id="feedback-container" class="hidden mt-6 text-center">
+                <p id="feedback-message" class="text-xl font-bold mb-4"></p>
+                <button id="next-btn" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-8 rounded-full shadow-md transform transition hover:scale-105 active:scale-95 w-full md:w-auto">
+                    下一題 Next! ➡️
+                </button>
+            </div>
+            
+            <!-- Result Screen -->
+            <div id="result-container" class="hidden text-center py-8">
+                <div class="text-6xl mb-4" id="result-emoji">🎉</div>
+                <h2 class="text-3xl font-black text-gray-800 mb-2">測驗完成！Good Job!</h2>
+                <p class="text-xl text-gray-600 mb-6">你的總分是： <span id="final-score" class="font-bold text-blue-600 text-2xl"></span> / 80</p>
+                <p id="result-comment" class="text-lg font-bold text-green-600 mb-8"></p>
+                <button id="restart-btn" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition hover:scale-105 active:scale-95">
+                    再玩一次 Play Again! 🔄
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Quiz Data generated based on prompt requirements
+        const quizData = [
+            {
+                question: "Boka 剛打完籃球滿頭大汗🥵，他現在最需要喝什麼來補充水分（0顆方糖的飲料）？",
+                options: ["bubble tea", "water", "coffee", "cola"],
+                correctAnswer: 1
+            },
+            {
+                question: "冬天好冷喔🥶！Boka 想喝一杯熱呼呼、甜甜的，而且有濃濃巧克力味的飲料，他應該選什麼？",
+                options: ["hot chocolate", "lemonade", "juice", "water"],
+                correctAnswer: 0
+            },
+            {
+                question: "爸爸每天早上起床都要喝一杯黑黑的、苦苦的飲料來提神☕，那是什麼呢？",
+                options: ["tea", "soy milk", "coffee", "cola"],
+                correctAnswer: 2
+            },
+            {
+                question: "Boka 去夜市最喜歡買裡面有 QQ 珍珠的飲料了🧋！請問「珍珠奶茶」的英文是？",
+                options: ["bubble tea", "lemonade", "hot chocolate", "juice"],
+                correctAnswer: 0
+            },
+            {
+                question: "早餐吃蛋餅時，Boka 最喜歡配一杯白白的、用黃豆做成的飲料🥛，請問是哪一種？",
+                options: ["cola", "tea", "water", "soy milk"],
+                correctAnswer: 3
+            },
+            {
+                question: "夏天好熱！Boka 擠了一些黃色的檸檬，加水和一點點糖🍋，做成酸酸甜甜的飲料，這是什麼？",
+                options: ["juice", "lemonade", "coffee", "bubble tea"],
+                correctAnswer: 1
+            },
+            {
+                question: "吃漢堡和薯條的時候🍔🍟，Boka 忍不住點了一杯黑色的、有氣泡的飲料，喝下去會打嗝！請問是？",
+                options: ["cola", "water", "hot chocolate", "soy milk"],
+                correctAnswer: 0
+            },
+            {
+                question: "Boka 把新鮮的蘋果和柳丁放到果汁機裡打一打🍎🍊，變成一杯超級健康的飲料！請問這是什麼？",
+                options: ["tea", "coffee", "juice", "lemonade"],
+                correctAnswer: 2
+            }
+        ];
+
+        // State variables
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let isQuestionAnswered = false;
+
+        // DOM Elements
+        const questionContainer = document.getElementById('question-container');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const questionNumber = document.getElementById('question-number');
+        const scoreDisplay = document.getElementById('score-display');
+        const progressBar = document.getElementById('progressBar');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const feedbackMessage = document.getElementById('feedback-message');
+        const nextBtn = document.getElementById('next-btn');
+        const resultContainer = document.getElementById('result-container');
+        const finalScore = document.getElementById('final-score');
+        const resultEmoji = document.getElementById('result-emoji');
+        const resultComment = document.getElementById('result-comment');
+        const restartBtn = document.getElementById('restart-btn');
+
+        function initQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            isQuestionAnswered = false;
+            
+            // Reset UI
+            questionContainer.classList.remove('hidden');
+            optionsContainer.classList.remove('hidden');
+            resultContainer.classList.add('hidden');
+            feedbackContainer.classList.add('hidden');
+            
+            updateScoreDisplay();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            isQuestionAnswered = false;
+            feedbackContainer.classList.add('hidden');
+            optionsContainer.innerHTML = ''; // Clear previous options
+            
+            const currentQ = quizData[currentQuestionIndex];
+            
+            // Update UI texts
+            questionText.textContent = currentQ.question;
+            questionNumber.textContent = `Question ${currentQuestionIndex + 1} / ${quizData.length}`;
+            
+            // Update progress bar
+            const progressPercentage = (currentQuestionIndex / quizData.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercentage}%`;
+
+            // Create option buttons
+            currentQ.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.className = 'option-btn bg-white border-2 border-green-200 text-gray-700 font-bold py-4 px-6 rounded-2xl text-lg hover:border-green-400 hover:bg-green-50 focus:outline-none focus:ring-4 focus:ring-green-100 w-full text-left flex items-center justify-between';
+                
+                // Add an icon placeholder for visual appeal
+                const iconSpan = document.createElement('span');
+                iconSpan.className = 'text-2xl ml-2 opacity-50';
+                iconSpan.textContent = '🥤'; // Default icon
+                
+                // Try to set a specific emoji based on the option text
+                if(option === 'water') iconSpan.textContent = '💧';
+                if(option === 'bubble tea') iconSpan.textContent = '🧋';
+                if(option === 'coffee') iconSpan.textContent = '☕';
+                if(option === 'cola') iconSpan.textContent = '🥤';
+                if(option === 'hot chocolate') iconSpan.textContent = '☕';
+                if(option === 'lemonade') iconSpan.textContent = '🍋';
+                if(option === 'juice') iconSpan.textContent = '🧃';
+                if(option === 'soy milk') iconSpan.textContent = '🥛';
+                if(option === 'tea') iconSpan.textContent = '🍵';
+
+                button.appendChild(iconSpan);
+                
+                button.onclick = () => selectOption(index, button);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function selectOption(selectedIndex, selectedButton) {
+            if (isQuestionAnswered) return; // Prevent multiple clicks
+            isQuestionAnswered = true;
+
+            const currentQ = quizData[currentQuestionIndex];
+            const isCorrect = selectedIndex === currentQ.correctAnswer;
+            
+            const allButtons = optionsContainer.querySelectorAll('button');
+            
+            // Style the selected button and reveal correct answer
+            allButtons.forEach((btn, index) => {
+                btn.disabled = true; // Disable all buttons
+                btn.classList.remove('hover:border-green-400', 'hover:bg-green-50'); // remove hover effects
+                
+                if (index === currentQ.correctAnswer) {
+                    btn.classList.add('correct-ans');
+                    btn.innerHTML = btn.innerHTML.replace(/.$/, '✅'); // change last char (emoji) to checkmark
+                } else if (index === selectedIndex && !isCorrect) {
+                    btn.classList.add('wrong-ans');
+                    btn.innerHTML = btn.innerHTML.replace(/.$/, '❌');
+                } else {
+                     btn.classList.add('opacity-50'); // Dim unselected/wrong options
+                }
+            });
+
+            // Update score and show feedback
+            if (isCorrect) {
+                score += 10;
+                updateScoreDisplay();
+                showFeedback(true);
+            } else {
+                showFeedback(false);
+            }
+        }
+
+        function showFeedback(isCorrect) {
+            feedbackContainer.classList.remove('hidden');
+            if (isCorrect) {
+                feedbackMessage.textContent = "Excellent! 答對了！🌟";
+                feedbackMessage.className = "text-2xl font-bold mb-4 text-green-600";
+            } else {
+                feedbackMessage.textContent = "Oops! 答錯了，再接再厲！💪";
+                feedbackMessage.className = "text-2xl font-bold mb-4 text-red-500";
+            }
+
+            // Change button text if it's the last question
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.textContent = "查看結果 See Results 🏆";
+            } else {
+                nextBtn.textContent = "下一題 Next! ➡️";
+            }
+        }
+
+        function updateScoreDisplay() {
+            scoreDisplay.textContent = `Score: ${score}`;
+            // Add a little pop animation when score changes
+            scoreDisplay.classList.add('text-green-600', 'scale-110');
+            setTimeout(() => {
+                scoreDisplay.classList.remove('text-green-600', 'scale-110');
+            }, 300);
+        }
+
+        function showResult() {
+            questionContainer.classList.add('hidden');
+            optionsContainer.classList.add('hidden');
+            feedbackContainer.classList.add('hidden');
+            resultContainer.classList.remove('hidden');
+            
+            // Set final progress bar to 100%
+            document.getElementById('progress-bar').style.width = '100%';
+
+            finalScore.textContent = score;
+
+            // Generate comment based on score
+            if (score === 80) {
+                resultEmoji.textContent = "🥇";
+                resultComment.textContent = "太厲害了！你是飲料單字大師！(Drink Master!)";
+            } else if (score >= 50) {
+                resultEmoji.textContent = "🥈";
+                resultComment.textContent = "表現不錯喔！繼續加油！(Good Job!)";
+            } else {
+                resultEmoji.textContent = "🥉";
+                resultComment.textContent = "沒關係，多練習幾次就會了！(Keep Trying!)";
+            }
+        }
+
+        // Event Listeners
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        });
+
+        restartBtn.addEventListener('click', initQuiz);
+
+        // Start the quiz when the page loads
+        window.onload = initQuiz;
+
+    </script>
+</body>
+</html>
